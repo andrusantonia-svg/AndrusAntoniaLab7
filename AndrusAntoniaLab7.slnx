@@ -2,4 +2,5 @@
   <Project Path="MauiApp1/AndrusAntoniaLab7.csproj">
     <Deploy Solution="Debug|*" />
   </Project>
+  <Project Path="ShoppingListAPI/ShoppingListAPI.csproj" Id="19db83f2-660e-4f0d-84b0-89a91c2a2c7e" />
 </Solution>

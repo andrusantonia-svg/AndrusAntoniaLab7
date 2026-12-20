@@ -5,25 +5,42 @@ namespace AndrusAntoniaLab7;
 
 public partial class ListEntryPage : ContentPage
 {
-    readonly ShoppingListDatabase database;
+    readonly IShopListService service;
 
-    public ListEntryPage(ShoppingListDatabase database)
+    public ListEntryPage(IShopListService service)
     {
         InitializeComponent();
-        this.database = database;
+        this.service = service;
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        collectionView.ItemsSource =
-            await database.SearchShopListsAsync(searchBar.Text ?? string.Empty);
+        await LoadListsAsync(searchBar.Text ?? string.Empty);
+    }
+
+    async Task LoadListsAsync(string text)
+    {
+        try
+        {
+            collectionView.ItemsSource = await service.SearchShopListsAsync(text);
+        }
+        catch (HttpRequestException ex)
+        {
+            await DisplayAlertAsync("Eroare",
+                $"Listele nu au putut fi încărcate: {ex.Message}", "OK");
+        }
     }
 
     async void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
     {
-        collectionView.ItemsSource =
-            await database.SearchShopListsAsync(e.NewTextValue ?? string.Empty);
+        await LoadListsAsync(e.NewTextValue ?? string.Empty);
+    }
+
+    async void OnRefreshing(object? sender, EventArgs e)
+    {
+        await LoadListsAsync(searchBar.Text ?? string.Empty);
+        refreshView.IsRefreshing = false;
     }
 
     async void OnShopListAddedClicked(object? sender, EventArgs e)
